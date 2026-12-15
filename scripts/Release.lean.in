@@ -1,0 +1,43 @@
+import WMI
+import Lean
+
+/- The real release theorem must live in the project, have a proof, and
+supply the following closed type without any additional hypotheses.
+Unfold the top contract here as a guard against accidentally weakening it. -/
+
+open WMI WMI.Contract WMI.RAM
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let name := `WMI.deterministic_word_ram
+  let some (.thmInfo _) := env.find? name
+    | throwError "missing general theorem: {name}"
+  let some mod := env.getModuleIdxFor? name
+    | throwError "not an imported theorem: {name}"
+  unless (`WMI).isPrefixOf (env.header.moduleNames[mod.toNat]!) do
+    throwError "theorem must belong to this project: {name}"
+
+example :
+    ∀ {F : Type} [Field F] {q : Nat} (encoding : F ≃ Fin q) (d : Nat) (ε : ℝ), 0 < ε →
+      EpsilonUniform encoding d ε :=
+  @WMI.deterministic_word_ram
+
+example :
+    ∀ {F : Type} [Field F] {q : Nat} (encoding : F ≃ Fin q) (d : Nat) (ε : ℝ), 0 < ε →
+    ∃ (code : Program) (cword ctime : Nat), 0 < cword ∧ 0 < ctime ∧
+    ∀ (r n : Nat) (a : Problem F r n),
+      (0 < r ∧ r ≤ n ∧
+       (∀ j, (a.weight j).natAbs ≤ (n+2)^d) ∧
+       (∃ p : Fin r → Fin n, (GX.cols a.left p).det ≠ 0) ∧
+       (∃ p : Fin r → Fin n, (GX.cols a.right p).det ≠ 0)) →
+      let b := cword * (Nat.log2 (n+2)+1)
+      let data := inputWords encoding a
+      legalCode b code ∧ data.length ≤ 2^b ∧ (∀ v ∈ data, v < 2^b) ∧
+      ∃ (t : Nat) (s : State b) (answer : Option (Fin r → Fin n)),
+        run code t (word b 0) (initial data) = some s ∧
+        output b r n s answer ∧ GX.Correct a.left a.right a.weight answer ∧
+        (t : ℝ) ≤ (ctime : ℝ) * n * (r : ℝ) ^ ((3 : ℝ) / 2 + ε) :=
+  @WMI.deterministic_word_ram
+
+#print axioms WMI.deterministic_word_ram

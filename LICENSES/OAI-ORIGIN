@@ -1,0 +1,3 @@
+OAI tensor exponent source snapshot: 0a7d702ba75db81ba09de7600adeefcd637588c1
+Bundled OAI/Lean sources are subject to the accompanying Apache-2.0 terms.
+The package also uses Mathlib via the separately pinned Lake dependency.
