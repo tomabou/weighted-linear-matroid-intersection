@@ -4,7 +4,21 @@ Given two full-row-rank $r\times N$ matrices over the same fixed finite field, a
 
 **[Main theorem](WMI/DeterministicWordRAM.lean)** · **[Exact statement](WMI/Contract.lean)** · **[Technical note](docs/technical-note.md)** · **[Reproduce the proof](docs/audit.md)**
 
-The dependence on the number of columns is linear at fixed rank. When $r=\Theta(N)$, the bound becomes $O_{F,d,\varepsilon}(N^{5/2+\varepsilon})$. The same finite program covers both regimes, including the cost of deciding which algorithm to run.
+## Running times at a glance
+
+Both projects study exact deterministic algorithms. Here $N$ counts columns, $r$ is the row rank and $W\ge 2$ bounds the absolute integer weights.
+
+| Problem | Result | General bound | When $r=\Theta(N)$ |
+|---|---|---|---|
+| [Intersection](https://github.com/tomabou/weighted-linear-matroid-intersection#readme) | [Gabow–Xu](https://doi.org/10.1006/jcss.1996.0054), integer scaling | $O(Nr^{1.77}\log(rW))$ | $O(N^{2.77}\log(NW))$ |
+| | **[Lean · Word RAM](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/WMI/DeterministicWordRAM.lean)** | **$O(Nr^{3/2+\varepsilon})$** | **$O(N^{5/2+\varepsilon})$** |
+| [Parity](https://github.com/tomabou/weighted-linear-matroid-parity#readme) | [Iwata–Kobayashi](https://arxiv.org/abs/1905.13371), arithmetic operations | $O(rN^3)$ | $O(N^4)$ |
+| | [Lean · arithmetic RAM](https://github.com/tomabou/weighted-linear-matroid-parity/blob/main/Lean/PortEpochWeightedParityMain.lean) | $O(rN^{5/2+\varepsilon})$ | $O(N^{7/2+\varepsilon})$ |
+| | **[Lean · Word RAM](https://github.com/tomabou/weighted-linear-matroid-parity/blob/main/word-ram/Lean/WordCPUMain.lean)** | **$O(rN^{5/2+\varepsilon})$** | **$O(N^{7/2+\varepsilon})$** |
+
+The **Word RAM** rows count instructions on logarithmic-bit words for a fixed finite field, a fixed polynomial weight bound and any fixed $\varepsilon>0$. The table suppresses constants depending on fixed parameters. The two cited papers give historical benchmarks in their respective models.
+
+Intersection maximizes the weight of a common basis in two matrices. [Weighted linear matroid parity](https://github.com/tomabou/weighted-linear-matroid-parity#readme) minimizes the weight of whole pairs forming a basis in one matrix. For intersection, the new bound is linear in $N$ at fixed rank, even for very wide matrices.
 
 ## One set of labels, two bases
 
