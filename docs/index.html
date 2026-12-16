@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weighted Linear Matroid Intersection and Parity | Lean 4 Proofs</title>
+<meta name="description" content="Deterministic Word RAM bounds for weighted linear matroid intersection and parity over fixed finite fields. Compare running times and check the proofs in Lean 4.">
+<meta name="author" content="tomabou">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="stylesheet" href="matroids.css">
+<link rel="canonical" href="https://tomabou.github.io/weighted-linear-matroid-intersection/">
+<link rel="alternate" hreflang="en" href="https://tomabou.github.io/weighted-linear-matroid-intersection/">
+<link rel="alternate" hreflang="ja" href="https://tomabou.github.io/weighted-linear-matroid-intersection/ja.html">
+<link rel="alternate" hreflang="x-default" href="https://tomabou.github.io/weighted-linear-matroid-intersection/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Weighted Linear Matroid Intersection and Parity | Lean 4 Proofs">
+<meta property="og:description" content="Deterministic Word RAM bounds for weighted linear matroid intersection and parity over fixed finite fields. Compare running times and check the proofs in Lean 4.">
+<meta property="og:url" content="https://tomabou.github.io/weighted-linear-matroid-intersection/">
+<meta property="og:image" content="https://tomabou.github.io/weighted-linear-matroid-intersection/matroids.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Word RAM bounds for intersection and parity, verified in Lean 4">
+<meta name="twitter:card" content="summary_large_image">
+<script src="matroids.js" defer></script>
+</head>
+<body id="top">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap">
+<a href="#top" class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" fill="none" stroke="#214ee3" stroke-width="2.2"><g transform="rotate(-38 20 20)"><ellipse cx="14" cy="20" rx="14" ry="10"/><ellipse cx="26" cy="20" rx="14" ry="10"/><ellipse cx="20" cy="20" rx="17" ry="10"/></g></svg>tomabou</a>
+<nav aria-label="On this page"><a href="#bounds">Running times</a><a href="#example">Example</a><a href="#proofs">Proofs</a></nav>
+<div class="actions"><a id="lang" lang="ja" hreflang="ja" href="ja.html"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12H22 M12 2C6 7 6 17 12 22C18 17 18 7 12 2Z"/></svg>日本語</a><a class="github" href="https://github.com/tomabou/weighted-linear-matroid-intersection"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .9a11.3 11.3 0 0 0-3.57 22.02c.57.11.77-.24.77-.54v-2.1c-3.15.68-3.81-1.35-3.81-1.35-.51-1.31-1.25-1.65-1.25-1.65-1.03-.71.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.02 1.74 2.65 1.24 3.3.95.11-.74.4-1.24.72-1.53-2.51-.29-5.15-1.26-5.15-5.59 0-1.24.44-2.25 1.17-3.04-.12-.29-.51-1.44.11-3 0 0 .96-.31 3.12 1.16a10.86 10.86 0 0 1 5.68 0c2.16-1.47 3.11-1.16 3.11-1.16.62 1.56.23 2.71.12 3a4.37 4.37 0 0 1 1.16 3.04c0 4.34-2.65 5.29-5.17 5.57.41.35.77 1.04.77 2.1v3.12c0 .3.21.66.78.54A11.3 11.3 0 0 0 12 .9Z"/></svg>GitHub</a></div>
+</div></header>
+<main class="wrap" id="main">
+<div class="hero">
+<div class="intro">
+<div class="verified"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 1.8 3.6.3 1.3 3.4L22 10l-.9 3.6v3.3l-3.2 1.7-2.3 2.6-3.6-.6-3.6.6-2.3-2.6-3.2-1.7v-3.3L2 10l2.1-2.5 1.3-3.4L9 3.8Z" fill="currentColor"/><path stroke="white" stroke-width="2.3" d="m7.7 12 2.9 2.9 5.7-6.1"/></svg>Verified in Lean 4</div>
+<h1>Weighted Linear<br>Matroid Intersection<br><em>&amp; Parity</em></h1>
+<p>Two deterministic Word RAM algorithms over fixed finite fields. Lean verifies correctness and the worst-case instruction count for the same execution.</p>
+<div class="buttons"><a class="primary" href="#bounds"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h17M9 15v-3m5 3V5m5 10V8"/></svg>Compare bounds</a><a href="#proofs"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>View proofs</a></div>
+</div>
+<div class="art" aria-hidden="true"><img src="link.png" fetchpriority="high" width="1350" height="1161" alt=""></div>
+</div>
+<section id="bounds">
+<div class="row"><h2>Running times at a glance</h2>
+<div class="switch" role="group" aria-label="Rank regime" hidden><button type="button" aria-pressed="true">General</button><button type="button" aria-pressed="false"><span class="math"><i>r</i> = Θ(<i>N</i>)</span></button></div></div>
+<table><thead><tr><th scope="col">Problem</th><th scope="col">Prior work</th><th scope="col">This work <span>· Word RAM</span></th></tr></thead>
+<tbody>
+<tr><th scope="row">Intersection</th><td><span class="general"><span class="math"><i>O</i>(<i>N</i><i>r</i><sup>1.77</sup> log(<i>r</i><i>W</i>))</span></span><span class="proportional"><span class="math"><i>O</i>(<i>N</i><sup>2.77</sup> log(<i>N</i><i>W</i>))</span></span><small><a href="https://doi.org/10.1006/jcss.1996.0054">Gabow–Xu</a> · integer scaling</small></td><td><a href="https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/WMI/DeterministicWordRAM.lean"><span class="general"><span class="math"><i>O</i>(<i>N</i><i>r</i><sup>3/2 + <i>ε</i></sup>)</span></span><span class="proportional"><span class="math"><i>O</i>(<i>N</i><sup>5/2 + <i>ε</i></sup>)</span></span></a></td></tr>
+<tr><th scope="row">Parity</th><td><span class="general"><span class="math"><i>O</i>(<i>r</i><i>N</i><sup>3</sup>)</span></span><span class="proportional"><span class="math"><i>O</i>(<i>N</i><sup>4</sup>)</span></span><small><a href="https://arxiv.org/abs/1905.13371">Iwata–Kobayashi</a> · arithmetic operations</small></td><td><a href="https://github.com/tomabou/weighted-linear-matroid-parity/blob/main/word-ram/Lean/WordCPUMain.lean"><span class="general"><span class="math"><i>O</i>(<i>r</i><i>N</i><sup>5/2 + <i>ε</i></sup>)</span></span><span class="proportional"><span class="math"><i>O</i>(<i>N</i><sup>7/2 + <i>ε</i></sup>)</span></span></a></td></tr>
+</tbody></table>
+<div class="context" aria-live="polite"><p class="general">At fixed rank, the intersection bound grows linearly with the number of columns.</p><p class="proportional">When rank grows in proportion to the number of columns, the exponents are 5/2 + ε and 7/2 + ε.</p></div>
+<p class="note">Here <i>N</i> counts columns, <i>r</i> is the full row rank and <i>W</i> ≥ 2 bounds absolute weights. The new bounds count instructions on logarithmic-bit words for any fixed ε &gt; 0, a fixed finite field and signed integer weights with |<i>w</i>ᵢ| ≤ (<i>N</i> + 2)<sup><i>d</i></sup> for fixed <i>d</i>. Each prior bound uses its own cost model.</p>
+</section>
+<section id="example">
+<div><div class="eyebrow">Intersection example</div>
+<h2>Why the heaviest column loses</h2>
+<p>Choose two labels that form a basis in both matrices over 𝔽₂. Each cell represents one label. Its row gives the column in <i>A</i> and its position across the row gives the column in <i>B</i>.</p>
+<p>Pick any weight. To use each standard basis vector once in each matrix, you must also take the diagonally opposite cell.</p>
+</div>
+<div class="demo">
+<div class="matrix" role="group" aria-label="Choose a column weight"><span></span><span>B · e₁</span><span>B · e₂</span>
+<span>A · e₁</span><button aria-pressed="false" aria-label="A e₁, B e₁, 9">9</button><button aria-pressed="true" aria-label="A e₁, B e₂, 7">7</button>
+<span>A · e₂</span><button aria-pressed="true" aria-label="A e₂, B e₁, 5">5</button><button aria-pressed="false" aria-label="A e₂, B e₂, −1">−1</button></div>
+<output aria-live="polite"><span>7 + 5 = 12</span><strong>Optimal</strong></output>
+<noscript>9 − 1 = 8 &lt; 7 + 5 = 12</noscript>
+</div></section>
+<section id="proofs"><h2>What Lean verifies</h2>
+<p>Each proof covers the answer and the cost of the same run, including the case where no feasible basis exists. The repositories contain formal proofs and tools to replay them.</p>
+<article><h3><a href="https://github.com/tomabou/weighted-linear-matroid-intersection">Weighted linear matroid intersection</a></h3>
+<p>Find a maximum-weight common basis of two matrices. The scalar instruction count includes reading the input, packing matrices, retrying failed searches and recovering the original column labels.</p>
+<div class="sources"><a href="https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/WMI/DeterministicWordRAM.lean"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>Lean theorem</a><a href="https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/docs/technical-note.md"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 5v15"/></svg>Technical note</a><a href="https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/docs/audit.md">Reproduce the proof</a></div></article>
+<article><h3><a href="https://github.com/tomabou/weighted-linear-matroid-parity">Weighted linear matroid parity</a></h3>
+<p>Choose whole pairs of columns that form a minimum-weight basis in one matrix. The Word RAM proof retains the exponent of the <a href="https://github.com/tomabou/weighted-linear-matroid-parity/blob/main/Lean/PortEpochWeightedParityMain.lean">arithmetic RAM proof</a> while accounting for long price comparisons. Lean checks the formal machine. The technical note gives the separate argument for simulation on a flat word RAM.</p>
+<div class="sources"><a href="https://github.com/tomabou/weighted-linear-matroid-parity/blob/main/word-ram/Lean/WordCPUMain.lean"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>Lean theorem</a><a href="https://github.com/tomabou/weighted-linear-matroid-parity/blob/main/word-ram/docs/TECHNICAL-NOTE.md"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 5v15"/></svg>Technical note</a><a href="https://github.com/tomabou/weighted-linear-matroid-parity/blob/main/word-ram/docs/VERIFICATION.md">Reproduce the proof</a></div></article>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="https://github.com/tomabou"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" fill="none" stroke="#214ee3" stroke-width="2.2"><g transform="rotate(-38 20 20)"><ellipse cx="14" cy="20" rx="14" ry="10"/><ellipse cx="26" cy="20" rx="14" ry="10"/><ellipse cx="20" cy="20" rx="17" ry="10"/></g></svg>tomabou</a><a href="#top">Back to top</a></div></footer>
+</body>
+</html>

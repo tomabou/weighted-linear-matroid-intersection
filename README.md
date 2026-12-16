@@ -1,5 +1,7 @@
 # Weighted Linear Matroid Intersection on a Word RAM, Verified in Lean
 
+**[Project website](https://tomabou.github.io/weighted-linear-matroid-intersection/) · [日本語](https://tomabou.github.io/weighted-linear-matroid-intersection/ja.html)**
+
 Given two full-row-rank $r\times N$ matrices over the same fixed finite field, a deterministic program finds a **maximum-weight common basis** or reports that none exists. For polynomially bounded signed integer weights and every fixed $\varepsilon>0$, Lean proves correctness and a worst-case bound of **$O_{F,d,\varepsilon}(N r^{3/2+\varepsilon})$ scalar instructions** for the same run on logarithmic-bit words.
 
 **[Main theorem](WMI/DeterministicWordRAM.lean)** · **[Exact statement](WMI/Contract.lean)** · **[Technical note](docs/technical-note.md)** · **[Reproduce the proof](docs/audit.md)**

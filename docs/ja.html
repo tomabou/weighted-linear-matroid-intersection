@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>重み付き線形マトロイド交差とパリティ | Lean 4 による形式証明</title>
+<meta name="description" content="固定有限体上の重み付き線形マトロイド交差とパリティに対する決定的アルゴリズム。Word RAM 上での正しさと最悪命令数を Lean 4 で形式証明。先行研究との比較、具体例、検証手順を紹介します。">
+<meta name="author" content="tomabou">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="stylesheet" href="matroids.css">
+<link rel="canonical" href="https://tomabou.github.io/weighted-linear-matroid-intersection/ja.html">
+<link rel="alternate" hreflang="en" href="https://tomabou.github.io/weighted-linear-matroid-intersection/">
+<link rel="alternate" hreflang="ja" href="https://tomabou.github.io/weighted-linear-matroid-intersection/ja.html">
+<link rel="alternate" hreflang="x-default" href="https://tomabou.github.io/weighted-linear-matroid-intersection/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="重み付き線形マトロイド交差とパリティ | Lean 4 による形式証明">
+<meta property="og:description" content="固定有限体上の重み付き線形マトロイド交差とパリティに対する決定的アルゴリズム。Word RAM 上での正しさと最悪命令数を Lean 4 で形式証明。先行研究との比較、具体例、検証手順を紹介します。">
+<meta property="og:url" content="https://tomabou.github.io/weighted-linear-matroid-intersection/ja.html">
+<meta property="og:image" content="https://tomabou.github.io/weighted-linear-matroid-intersection/matroids.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lean 4 で証明した交差とパリティの Word RAM 計算量">
+<meta name="twitter:card" content="summary_large_image">
+<script src="matroids.js" defer></script>
+</head>
+<body id="top">
+<a href="#main" class="skip">本文へ</a>
+<header><div class="wrap">
+<a href="#top" class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" fill="none" stroke="#214ee3" stroke-width="2.2"><g transform="rotate(-38 20 20)"><ellipse cx="14" cy="20" rx="14" ry="10"/><ellipse cx="26" cy="20" rx="14" ry="10"/><ellipse cx="20" cy="20" rx="17" ry="10"/></g></svg>tomabou</a>
+<nav aria-label="ページ内リンク"><a href="#bounds">計算量</a><a href="#example">具体例</a><a href="#proofs">形式証明</a></nav>
+<div class="actions"><a id="lang" lang="en" hreflang="en" href="index.html"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12H22 M12 2C6 7 6 17 12 22C18 17 18 7 12 2Z"/></svg>English</a><a class="github" href="https://github.com/tomabou/weighted-linear-matroid-intersection"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .9a11.3 11.3 0 0 0-3.57 22.02c.57.11.77-.24.77-.54v-2.1c-3.15.68-3.81-1.35-3.81-1.35-.51-1.31-1.25-1.65-1.25-1.65-1.03-.71.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.02 1.74 2.65 1.24 3.3.95.11-.74.4-1.24.72-1.53-2.51-.29-5.15-1.26-5.15-5.59 0-1.24.44-2.25 1.17-3.04-.12-.29-.51-1.44.11-3 0 0 .96-.31 3.12 1.16a10.86 10.86 0 0 1 5.68 0c2.16-1.47 3.11-1.16 3.11-1.16.62 1.56.23 2.71.12 3a4.37 4.37 0 0 1 1.16 3.04c0 4.34-2.65 5.29-5.17 5.57.41.35.77 1.04.77 2.1v3.12c0 .3.21.66.78.54A11.3 11.3 0 0 0 12 .9Z"/></svg>GitHub</a></div>
+</div></header>
+<main class="wrap" id="main">
+<div class="hero">
+<div class="intro">
+<div class="verified"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 1.8 3.6.3 1.3 3.4L22 10l-.9 3.6v3.3l-3.2 1.7-2.3 2.6-3.6-.6-3.6.6-2.3-2.6-3.2-1.7v-3.3L2 10l2.1-2.5 1.3-3.4L9 3.8Z" fill="currentColor"/><path stroke="white" stroke-width="2.3" d="m7.7 12 2.9 2.9 5.7-6.1"/></svg>Lean 4 で形式証明</div>
+<h1>重み付き線形<br>マトロイド交差<br><em>とパリティ</em></h1>
+<p>固定有限体上の 2 つの決定的アルゴリズムについて、Word RAM 上での同じ実行に対し、解の正しさと命令数の最悪時上界を Lean で証明しました。</p>
+<div class="buttons"><a class="primary" href="#bounds"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h17M9 15v-3m5 3V5m5 10V8"/></svg>計算量を比較</a><a href="#proofs"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>証明を読む</a></div>
+</div>
+<div class="art" aria-hidden="true"><img src="link.png" fetchpriority="high" width="1350" height="1161" alt=""></div>
+</div>
+<section id="bounds">
+<div class="row"><h2>計算量の比較</h2>
+<div class="switch" role="group" aria-label="ランクの条件" hidden><button type="button" aria-pressed="true">一般の場合</button><button type="button" aria-pressed="false"><span class="math"><i>r</i> = Θ(<i>N</i>)</span></button></div></div>
+<table><thead><tr><th scope="col">問題</th><th scope="col">先行研究</th><th scope="col">今回の結果 <span>· Word RAM</span></th></tr></thead>
+<tbody>
+<tr><th scope="row">交差</th><td><span class="general"><span class="math"><i>O</i>(<i>N</i><i>r</i><sup>1.77</sup> log(<i>r</i><i>W</i>))</span></span><span class="proportional"><span class="math"><i>O</i>(<i>N</i><sup>2.77</sup> log(<i>N</i><i>W</i>))</span></span><small><a href="https://doi.org/10.1006/jcss.1996.0054">Gabow–Xu</a> · 整数スケーリング</small></td><td><a href="https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/WMI/DeterministicWordRAM.lean"><span class="general"><span class="math"><i>O</i>(<i>N</i><i>r</i><sup>3/2 + <i>ε</i></sup>)</span></span><span class="proportional"><span class="math"><i>O</i>(<i>N</i><sup>5/2 + <i>ε</i></sup>)</span></span></a></td></tr>
+<tr><th scope="row">パリティ</th><td><span class="general"><span class="math"><i>O</i>(<i>r</i><i>N</i><sup>3</sup>)</span></span><span class="proportional"><span class="math"><i>O</i>(<i>N</i><sup>4</sup>)</span></span><small><a href="https://arxiv.org/abs/1905.13371">Iwata–Kobayashi</a> · 算術演算</small></td><td><a href="https://github.com/tomabou/weighted-linear-matroid-parity/blob/main/word-ram/Lean/WordCPUMain.lean"><span class="general"><span class="math"><i>O</i>(<i>r</i><i>N</i><sup>5/2 + <i>ε</i></sup>)</span></span><span class="proportional"><span class="math"><i>O</i>(<i>N</i><sup>7/2 + <i>ε</i></sup>)</span></span></a></td></tr>
+</tbody></table>
+<div class="context" aria-live="polite"><p class="general">ランクを固定すると、交差の計算量は列数に比例します。</p><p class="proportional">ランクが列数に比例するとき、交差とパリティの指数はそれぞれ 5/2 + ε、7/2 + ε です。</p></div>
+<p class="note"><i>N</i> は列数、<i>r</i> は行数に等しいランク、<i>W</i> ≥ 2 は重みの絶対値の上界です。今回の結果は固定有限体上で、任意に固定した ε &gt; 0 と非負整数 <i>d</i> に対し、|<i>w</i>ᵢ| ≤ (<i>N</i> + 2)<sup><i>d</i></sup> を満たす整数重みを仮定し、対数語長の命令数を数えます。先行研究の上界は各論文の計算モデルに従います。</p>
+</section>
+<section id="example">
+<div><div class="eyebrow">交差の具体例</div>
+<h2>最も重い列を選ぶと？</h2>
+<p>𝔽₂ 上の行列 <i>A</i> と <i>B</i> の両方で基底になるよう、列のラベルを 2 つ選びます。各マスが 1 つのラベルで、縦軸は <i>A</i> の列、横軸は <i>B</i> の列を表します。</p>
+<p>重みを 1 つ選んでみてください。どちらの行列でも標準基底ベクトルを 1 回ずつ使うには、対角のマスも選ぶ必要があります。</p>
+</div>
+<div class="demo">
+<div class="matrix" role="group" aria-label="列の重みを選択"><span></span><span>B · e₁</span><span>B · e₂</span>
+<span>A · e₁</span><button aria-pressed="false" aria-label="A e₁, B e₁, 9">9</button><button aria-pressed="true" aria-label="A e₁, B e₂, 7">7</button>
+<span>A · e₂</span><button aria-pressed="true" aria-label="A e₂, B e₁, 5">5</button><button aria-pressed="false" aria-label="A e₂, B e₂, −1">−1</button></div>
+<output aria-live="polite"><span>7 + 5 = 12</span><strong>最適解</strong></output>
+<noscript>9 − 1 = 8 &lt; 7 + 5 = 12</noscript>
+</div></section>
+<section id="proofs"><h2>Lean が検証したこと</h2>
+<p>各証明は、条件を満たす基底が存在しない場合も含めて、同じ実行の出力と命令数を保証します。各リポジトリで形式証明とその再検証用ツールを公開しています。</p>
+<article><h3><a href="https://github.com/tomabou/weighted-linear-matroid-intersection">重み付き線形マトロイド交差</a></h3>
+<p>2 つの行列の最大重み共通基底を求めます。入力の読み出し、行列のパッキング、失敗した探索のやり直し、元の列ラベルの復元も命令数に含みます。</p>
+<div class="sources"><a href="https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/WMI/DeterministicWordRAM.lean"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>Lean の主定理</a><a href="https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/docs/technical-note.md"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 5v15"/></svg>技術ノート</a><a href="https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/docs/audit.md">検証手順</a></div></article>
+<article><h3><a href="https://github.com/tomabou/weighted-linear-matroid-parity">重み付き線形マトロイドパリティ</a></h3>
+<p>1 つの行列から列をペア単位で選び、重みが最小の基底を求めます。長い価格の比較コストを数えても、<a href="https://github.com/tomabou/weighted-linear-matroid-parity/blob/main/Lean/PortEpochWeightedParityMain.lean">算術 RAM 版</a>と同じ指数を保ちます。Lean の検証対象は形式化した機械であり、平坦な Word RAM でのシミュレーションは技術ノートで別途論証しています。</p>
+<div class="sources"><a href="https://github.com/tomabou/weighted-linear-matroid-parity/blob/main/word-ram/Lean/WordCPUMain.lean"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>Lean の主定理</a><a href="https://github.com/tomabou/weighted-linear-matroid-parity/blob/main/word-ram/docs/TECHNICAL-NOTE.md"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 5v15"/></svg>技術ノート</a><a href="https://github.com/tomabou/weighted-linear-matroid-parity/blob/main/word-ram/docs/VERIFICATION.md">検証手順</a></div></article>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="https://github.com/tomabou"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" fill="none" stroke="#214ee3" stroke-width="2.2"><g transform="rotate(-38 20 20)"><ellipse cx="14" cy="20" rx="14" ry="10"/><ellipse cx="26" cy="20" rx="14" ry="10"/><ellipse cx="20" cy="20" rx="17" ry="10"/></g></svg>tomabou</a><a href="#top">ページ上部へ</a></div></footer>
+</body>
+</html>
